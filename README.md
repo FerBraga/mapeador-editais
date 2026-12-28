@@ -13,7 +13,6 @@ A implementação segue o processo de changes do [OpenSpec](openspec/), em `open
 
 - **Cultura SEEC-PR** (`cultura-pr`) — scraping de `www.cultura.pr.gov.br`.
 - **Fundação Araucária** (`fundacao-araucaria`) — scraping de `www.fappr.pr.gov.br/Programas-Abertos`.
-- **Compras Públicas PR** (`pncp-pr`) — consumo da API pública do PNCP (Portal Nacional de Contratações Públicas), filtrada por `uf=PR` e restrita a órgãos estaduais (`esferaId = "E"`). **Desvio do planejamento original**: a fonte originalmente prevista era o sistema GMS do "Compras Paraná" (`gms.pr.gov.br`), mas ele exige resolução de captcha em qualquer consulta, tornando-o inviável para scraping automatizado; o Portal da Transparência do Paraná também foi avaliado e descartado (bloqueado por `robots.txt`). A API do PNCP cobre a mesma necessidade de negócio (licitações do governo estadual) de forma pública e sem captcha.
 
 ## Pré-requisitos
 
@@ -57,7 +56,7 @@ A implementação segue o processo de changes do [OpenSpec](openspec/), em `open
    cd ..
    ```
 
-   O seed popula as categorias iniciais, os 399 municípios do Paraná (nome, código IBGE, latitude/longitude e o campo geográfico PostGIS) e as 3 fontes de scraping cadastradas (Cultura SEEC-PR, Fundação Araucária, Compras Públicas PR/PNCP).
+   O seed popula as categorias iniciais, os 399 municípios do Paraná (nome, código IBGE, latitude/longitude e o campo geográfico PostGIS) e as fontes de scraping cadastradas (Cultura SEEC-PR e Fundação Araucária).
 
 5. **Rodar o backend**
 
@@ -66,7 +65,8 @@ A implementação segue o processo de changes do [OpenSpec](openspec/), em `open
    ```
 
    - Health-check: `GET http://localhost:3000/api/v1/health`
-   - Documentação Swagger: `http://localhost:3000/docs`
+   - Documentação Swagger: `http://localhost:3000/docs` (só com `SWAGGER_ENABLED=true` em `backend/.env`)
+   - Todas as rotas exigem login, exceto cadastro, login e health
 
 6. **Rodar o frontend**
 
@@ -92,12 +92,13 @@ A implementação segue o processo de changes do [OpenSpec](openspec/), em `open
 
 8. **Disparar uma captura manualmente**
 
+   As chamadas manuais precisam de um token: faça `POST /api/v1/auth/login` e guarde o `accessToken` em `TOKEN`.
+
    Com o backend e o `worker:scraper` rodando:
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/scrapers/cultura-pr/run
-   curl -X POST http://localhost:3000/api/v1/scrapers/fundacao-araucaria/run
-   curl -X POST http://localhost:3000/api/v1/scrapers/pncp-pr/run
+   curl -X POST -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/v1/scrapers/cultura-pr/run
+   curl -X POST -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/v1/scrapers/fundacao-araucaria/run
    ```
 
    A API responde `202 Accepted` com o `jobId` imediatamente; o resultado fica registrado em `scraper_executions` depois que o worker processa o job.
@@ -105,7 +106,7 @@ A implementação segue o processo de changes do [OpenSpec](openspec/), em `open
 9. **Reprocessar um documento manualmente**
 
    ```bash
-   curl -X POST http://localhost:3000/api/v1/documents/<id>/reprocess
+   curl -X POST -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/v1/documents/<id>/reprocess
    ```
 
    Útil para documentos com `extractionStatus = FAILED`. Reseta o documento para `PENDING` e enfileira uma nova tentativa, sem criar um registro duplicado.

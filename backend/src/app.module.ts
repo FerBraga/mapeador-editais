@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './modules/auth/jwt-auth.guard';
 import { AppConfigModule } from './shared/config/app-config.module';
 import { AppLoggerModule } from './shared/logger/logger.module';
 import { DatabaseModule } from './shared/database/database.module';
@@ -42,6 +44,6 @@ import { ProjectDraftsModule } from './modules/project-drafts/project-drafts.mod
     ProjectDraftsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AppModule {}

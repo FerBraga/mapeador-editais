@@ -7,7 +7,6 @@ const municipalitiesPr = require('./data/municipalities-pr.json');
 const CATEGORIES = [
   { name: 'Cultura', slug: 'cultura' },
   { name: 'Inovação e Tecnologia', slug: 'inovacao-e-tecnologia' },
-  { name: 'Licitações e Compras', slug: 'licitacoes-e-compras' },
   { name: 'Desenvolvimento Econômico', slug: 'desenvolvimento-economico' },
   { name: 'Outros', slug: 'outros' },
 ];
@@ -68,12 +67,6 @@ const SOURCES = [
     baseUrl: 'https://www.fappr.pr.gov.br',
     sourceType: SourceType.INNOVATION,
     scraperKey: 'fundacao-araucaria',
-  },
-  {
-    name: 'Compras Públicas PR (PNCP)',
-    baseUrl: 'https://pncp.gov.br/api/consulta',
-    sourceType: SourceType.PUBLIC_PROCUREMENT,
-    scraperKey: 'pncp-pr',
   },
 ];
 

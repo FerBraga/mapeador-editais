@@ -50,6 +50,13 @@ interface RequestOptions {
   token?: string
 }
 
+let onUnauthorized: ((token: string) => void) | undefined
+
+/** Called when a request sent with a token is rejected, i.e. the session expired. */
+export function setUnauthorizedHandler(handler: (token: string) => void) {
+  onUnauthorized = handler
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {
     // Skips the free-tier ngrok interstitial warning page, which would
@@ -65,6 +72,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   })
   if (!response.ok) {
+    if (response.status === 401 && options.token) onUnauthorized?.(options.token)
     const body = (await response.json().catch(() => null)) as ApiErrorResponse | null
     const message = body
       ? Array.isArray(body.message)
@@ -91,24 +99,24 @@ export async function fetchHealth(): Promise<HealthResponse> {
   return request<HealthResponse>('/health')
 }
 
-export async function fetchOpportunities(filters: OpportunityListFilters = {}): Promise<OpportunityListResponse> {
-  return request<OpportunityListResponse>(`/opportunities${buildQueryString(filters)}`)
+export async function fetchOpportunities(filters: OpportunityListFilters, token: string): Promise<OpportunityListResponse> {
+  return request<OpportunityListResponse>(`/opportunities${buildQueryString(filters)}`, { token })
 }
 
-export async function fetchOpportunity(id: string): Promise<OpportunityDetail> {
-  return request<OpportunityDetail>(`/opportunities/${id}`)
+export async function fetchOpportunity(id: string, token: string): Promise<OpportunityDetail> {
+  return request<OpportunityDetail>(`/opportunities/${id}`, { token })
 }
 
-export async function fetchCategories(): Promise<Category[]> {
-  return request<Category[]>('/categories')
+export async function fetchCategories(token: string): Promise<Category[]> {
+  return request<Category[]>('/categories', { token })
 }
 
-export async function fetchSources(): Promise<Source[]> {
-  return request<Source[]>('/sources')
+export async function fetchSources(token: string): Promise<Source[]> {
+  return request<Source[]>('/sources', { token })
 }
 
-export async function fetchMunicipalities(): Promise<Municipality[]> {
-  return request<Municipality[]>('/municipalities')
+export async function fetchMunicipalities(token: string): Promise<Municipality[]> {
+  return request<Municipality[]>('/municipalities', { token })
 }
 
 export async function registerUser(payload: RegisterPayload): Promise<AuthResponse> {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { fetchMe, loginUser, registerUser } from '@/lib/api'
+import { fetchMe, loginUser, registerUser, setUnauthorizedHandler } from '@/lib/api'
 import type { AuthUser, LoginPayload, RegisterPayload } from '@/types/api'
 
 const TOKEN_STORAGE_KEY = 'mapeador-editais:token'
@@ -37,6 +37,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => readStoredToken())
   const [user, setUser] = useState<AuthUser | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(() => readStoredToken() !== null)
+
+  // A 401 on an authenticated request means the session expired. A late reply
+  // for an older token must not drop a newer session.
+  useEffect(() => {
+    setUnauthorizedHandler((rejectedToken) => {
+      if (rejectedToken !== readStoredToken()) return
+      storeToken(null)
+      setToken(null)
+      setUser(null)
+    })
+  }, [])
 
   // Restores the session from a persisted token (e.g. on page reload) by
   // asking the backend who it belongs to; clears it if the token no longer
