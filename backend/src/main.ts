@@ -24,13 +24,17 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Mapa Inteligente de Editais do Paraná')
-    .setDescription('API do MVP de descoberta e interpretação de editais de fomento no Paraná')
-    .setVersion('0.1.0')
-    .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, swaggerDocument);
+  if (config.get('SWAGGER_ENABLED', { infer: true }) === 'true') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Mapa Inteligente de Editais do Paraná')
+      .setDescription('API do MVP de descoberta e interpretação de editais de fomento no Paraná')
+      .setVersion('0.1.0')
+      .addBearerAuth()
+      .addSecurityRequirements('bearer')
+      .build();
+    const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, swaggerDocument);
+  }
 
   const port = config.get('PORT', { infer: true });
   await app.listen(port);

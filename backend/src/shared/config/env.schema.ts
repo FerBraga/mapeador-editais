@@ -15,6 +15,9 @@ export const envSchema = z.object({
   JWT_SECRET: z.string().min(1, 'JWT_SECRET is required'),
   JWT_EXPIRES_IN: z.string().default('7d'),
 
+  // Swagger UI is mounted outside Nest guards, so it stays off unless asked for
+  SWAGGER_ENABLED: z.enum(['true', 'false']).default('false'),
+
   // AI-based structured extraction (ai-analysis module)
   AI_PROVIDER: z.enum(['gemini', 'openai']).default('gemini'),
   AI_MODEL: z.string().default('gemini-3.5-flash-lite'),

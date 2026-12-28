@@ -1,16 +1,14 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Post, Put, Req } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { ProjectDraftSectionKey } from '@prisma/client';
 import { ZodValidationPipe } from '../../shared/validators/zod-validation.pipe';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthenticatedUser } from '../auth/jwt-payload.interface';
 import { ProjectDraftsService } from './project-drafts.service';
 import { AskQuestionInput, AskQuestionSchema, SectionParamSchema, buildAnswersSchema } from './project-drafts.schemas';
 
 @ApiTags('project-drafts')
 @Controller('project-drafts')
-@UseGuards(JwtAuthGuard)
 export class ProjectDraftsController {
   constructor(private readonly projectDraftsService: ProjectDraftsService) {}
 
