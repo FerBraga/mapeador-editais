@@ -11,4 +11,4 @@
 
 ## 3. Verificação
 - [x] 3.1 Testes, lint e build
-- [ ] 3.2 Revisão e QA local
+- [x] 3.2 Revisão e QA local

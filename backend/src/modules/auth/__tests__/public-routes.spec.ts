@@ -1,9 +1,10 @@
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { PATH_METADATA } from '@nestjs/common/constants';
-import { ExecutionContext } from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { readdirSync, statSync } from 'fs';
 import { join } from 'path';
-import { AppModule } from '../../../app.module';
+import * as passport from 'passport';
+import { Strategy } from 'passport-jwt';
 import { JwtAuthGuard } from '../jwt-auth.guard';
 import { IS_PUBLIC_KEY } from '../public.decorator';
 
@@ -16,6 +17,17 @@ function controllerFiles(dir: string): string[] {
 }
 
 describe('global authentication', () => {
+  // AppModule validates the environment on import, so give it placeholders for
+  // checkouts without backend/.env.
+  let AppModule: object;
+  beforeAll(() => {
+    process.env.DATABASE_URL ??= 'postgresql://placeholder';
+    process.env.REDIS_HOST ??= 'localhost';
+    process.env.CORS_ORIGINS ??= 'http://localhost:5173';
+    process.env.JWT_SECRET ??= 'test';
+    AppModule = require('../../../app.module').AppModule;
+  });
+
   it('registers JwtAuthGuard for the whole application', () => {
     const providers = Reflect.getMetadata('providers', AppModule);
     expect(providers).toContainEqual({ provide: APP_GUARD, useClass: JwtAuthGuard });
@@ -45,5 +57,17 @@ describe('global authentication', () => {
     const context = { getHandler: jest.fn(), getClass: jest.fn() } as unknown as ExecutionContext;
 
     expect(new JwtAuthGuard(reflector).canActivate(context)).toBe(true);
+  });
+
+  it('rejects a non-public handler without a token', async () => {
+    passport.use('jwt', new Strategy({ jwtFromRequest: () => null, secretOrKey: 'test' }, () => undefined));
+    const http = { getRequest: () => ({ headers: {} }), getResponse: () => ({}), getNext: jest.fn() };
+    const context = {
+      getHandler: () => () => undefined,
+      getClass: () => class {},
+      switchToHttp: () => http,
+    } as unknown as ExecutionContext;
+
+    await expect(new JwtAuthGuard(new Reflector()).canActivate(context)).rejects.toThrow(UnauthorizedException);
   });
 });

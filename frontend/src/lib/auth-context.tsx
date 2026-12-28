@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { fetchMe, loginUser, registerUser, setUnauthorizedHandler } from '@/lib/api'
 import type { AuthUser, LoginPayload, RegisterPayload } from '@/types/api'
 
@@ -38,6 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(() => readStoredToken() !== null)
 
+  const queryClient = useQueryClient()
+
   // A 401 on an authenticated request means the session expired. A late reply
   // for an older token must not drop a newer session.
   useEffect(() => {
@@ -46,8 +49,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storeToken(null)
       setToken(null)
       setUser(null)
+      queryClient.clear()
     })
-  }, [])
+  }, [queryClient])
 
   // Restores the session from a persisted token (e.g. on page reload) by
   // asking the backend who it belongs to; clears it if the token no longer
@@ -100,6 +104,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null)
     storeToken(null)
     setUser(null)
+    // Cached data (e.g. writing drafts) must not leak into the next account.
+    queryClient.clear()
   }
 
   return (
