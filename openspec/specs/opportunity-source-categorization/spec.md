@@ -1,11 +1,9 @@
 ## Purpose
 
 Derivação da categoria de uma oportunidade a partir do `sourceType` da sua fonte, aplicada tanto na captura (scrapers) quanto via backfill nos dados já existentes — corrige o filtro de categoria da API de leitura, que nunca funcionava por falta de categorização.
-
 ## Requirements
-
 ### Requirement: Categorização automática na captura
-Ao criar ou atualizar uma `Opportunity`, o sistema SHALL atribuir `categoryId` derivando-o do `sourceType` da `Source` correspondente, segundo um mapeamento fixo (`CULTURE` → "Cultura", `INNOVATION` → "Inovação e Tecnologia", `PUBLIC_PROCUREMENT` → "Licitações e Compras", `OTHER` → "Outros").
+Ao criar ou atualizar uma `Opportunity`, o sistema SHALL atribuir `categoryId` derivando-o do `sourceType` da `Source` correspondente, segundo um mapeamento fixo (`CULTURE` → "Cultura", `INNOVATION` → "Inovação e Tecnologia", `PUBLIC_PROCUREMENT` (sem fonte ativa) → "Outros", `OTHER` → "Outros").
 
 #### Scenario: Nova oportunidade recebe categoria da fonte
 - **WHEN** um scraper cria uma nova `Opportunity` a partir de uma `Source` com `sourceType = CULTURE`
@@ -32,3 +30,4 @@ O endpoint `GET /opportunities?categoryId=<id>` SHALL retornar apenas oportunida
 #### Scenario: Filtro por categoria existente retorna oportunidades
 - **WHEN** o cliente busca `GET /opportunities?categoryId=<id da categoria "Cultura">`
 - **THEN** a resposta contém apenas oportunidades cuja fonte tem `sourceType = CULTURE`, e nenhuma outra
+

@@ -1,9 +1,7 @@
 ## Purpose
 
 Estrutura de monorepo, configuração de ambiente, tooling e scripts de desenvolvimento para o backend (NestJS) e o frontend (React/Vite) do MVP Mapa Inteligente de Editais do Paraná.
-
 ## Requirements
-
 ### Requirement: Monorepo Structure
 O sistema SHALL ser organizado como um monorepo com dois workspaces principais, `backend` e `frontend`, cada um com seu próprio `package.json`, de forma que possam ser instalados, construídos e executados de forma independente.
 
@@ -27,7 +25,7 @@ O backend SHALL ser inicializado com NestJS e TypeScript, expondo documentação
 - **THEN** a resposta retorna status HTTP 200 confirmando que a aplicação e a conexão com o banco de dados estão operacionais
 
 #### Scenario: Documentação Swagger disponível
-- **WHEN** o navegador acessa a rota de documentação da API (`/docs` ou equivalente)
+- **WHEN** a API sobe com `SWAGGER_ENABLED=true` e o navegador acessa `/docs`
 - **THEN** a interface Swagger/OpenAPI é exibida listando os endpoints registrados
 
 ### Requirement: Frontend Stack Base
@@ -72,3 +70,4 @@ O backend SHALL restringir CORS às origens configuradas via variável de ambien
 #### Scenario: Origem não autorizada
 - **WHEN** uma requisição cross-origin é feita a partir de uma origem que não está na lista de origens permitidas
 - **THEN** a resposta não inclui os cabeçalhos CORS necessários para que o navegador aceite a resposta
+

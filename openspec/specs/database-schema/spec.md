@@ -1,9 +1,7 @@
 ## Purpose
 
 Schema Prisma completo com todas as entidades do domínio, tipos geográficos PostGIS e dados de seed (categorias e municípios do Paraná) que sustentam o restante do MVP Mapa Inteligente de Editais do Paraná.
-
 ## Requirements
-
 ### Requirement: Schema Prisma Completo do Domínio
 O sistema SHALL definir, via Prisma, o schema completo das entidades do domínio descritas no planejamento do produto: `User`, `Source`, `ScraperExecution`, `Category`, `Municipality`, `Opportunity`, `Document`, `AIAnalysis`, `RequiredDocument`, `OpportunityMunicipality`, `UserFavoriteLocation` e `Notification`, incluindo seus campos, enums de status e relacionamentos entre entidades.
 
@@ -49,7 +47,7 @@ As entidades `Opportunity` e `AIAnalysis` SHALL preservar, respectivamente, os d
 - **THEN** o campo `rawData` reflete a captura mais recente sem perder a capacidade de auditoria dos dados originalmente capturados, conforme definido pelo processo de atualização do scraper
 
 ### Requirement: Seed de Categorias e Municípios do Paraná
-O sistema SHALL fornecer um script de seed que popula a tabela `Category` com as categorias iniciais definidas no planejamento (Cultura, Inovação e Tecnologia, Licitações e Compras, Desenvolvimento Econômico, Outros) e a tabela `Municipality` com todos os municípios do estado do Paraná, incluindo código IBGE e coordenadas geográficas.
+O sistema SHALL fornecer um script de seed que popula a tabela `Category` com as categorias iniciais definidas no planejamento (Cultura, Inovação e Tecnologia, Desenvolvimento Econômico, Outros) e a tabela `Municipality` com todos os municípios do estado do Paraná, incluindo código IBGE e coordenadas geográficas.
 
 #### Scenario: Execução do seed em banco vazio
 - **WHEN** o script de seed é executado contra um banco de dados recém-migrado
@@ -58,3 +56,4 @@ O sistema SHALL fornecer um script de seed que popula a tabela `Category` com as
 #### Scenario: Seed é idempotente
 - **WHEN** o script de seed é executado mais de uma vez contra o mesmo banco de dados
 - **THEN** nenhuma categoria ou município é duplicado como resultado da segunda execução
+
