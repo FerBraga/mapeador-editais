@@ -22,6 +22,7 @@ Nenhuma.
 - `proponent-auth`: login obrigatório em toda a API.
 - `opportunity-source-categorization`: sem a categoria de compras.
 - `database-schema`: lista de categorias do seed.
+- `project-scaffolding`: Swagger só com `SWAGGER_ENABLED=true`.
 
 ## Impact
 
