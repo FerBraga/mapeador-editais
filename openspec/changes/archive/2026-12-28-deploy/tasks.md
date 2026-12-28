@@ -20,7 +20,7 @@
 
 ## 5. Validação Real de Ponta a Ponta
 
-- [ ] 5.1 Acompanhar o usuário configurando as contas externas (ngrok, Vercel) conforme a documentação do passo 4
-- [ ] 5.2 Confirmar que o túnel expõe a API local corretamente (requisição real através da URL pública retorna JSON válido, não página de aviso)
-- [ ] 5.3 Confirmar que o frontend publicado na Vercel carrega dados reais da API através do túnel (mapa, lista, filtros, detalhe)
-- [ ] 5.4 Documentar os resultados observados, incluindo a URL pública final (sem expor nenhuma credencial) e quaisquer ajustes necessários não previstos no design
+- [x] 5.1 Acompanhar o usuário configurando as contas externas (ngrok, Vercel) conforme a documentação do passo 4
+- [x] 5.2 Confirmar que o túnel expõe a API local corretamente (requisição real através da URL pública retorna JSON válido, não página de aviso)
+- [x] 5.3 Confirmar que o frontend publicado na Vercel carrega dados reais da API através do túnel (mapa, lista, filtros, detalhe)
+- [x] 5.4 Documentar os resultados observados, incluindo a URL pública final (sem expor nenhuma credencial) e quaisquer ajustes necessários não previstos no design
